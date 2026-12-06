@@ -76,9 +76,6 @@
   </header>
   <div class="sub" id="period">Загрузка…</div>
 
-  <div class="note" id="testnote" style="display:none">
-    <b>⚠️ Данные пока тестовые.</b> Это заказы за период разработки. Дашборд живой — тянет свежие цифры из базы бота. Часть блоков (промокоды, отмены, повторные клиенты) оживёт на реальных заказах.
-  </div>
 
   <div id="state"><div class="spinner"></div>Загружаю данные…</div>
 
@@ -134,7 +131,6 @@ async function load(){
     render(await r.json());
     document.getElementById('state').style.display='none';
     document.getElementById('content').style.display='block';
-    document.getElementById('testnote').style.display='block';
   }catch(e){
     document.getElementById('state').style.display='block';
     document.getElementById('state').innerHTML='<div class="err">Не удалось загрузить данные.</div><div style="margin-top:8px;font-size:13px">Сервер мог «уснуть» (бесплатный Render) — подожди 30–60 сек и нажми «Обновить».</div>';
