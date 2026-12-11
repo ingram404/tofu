@@ -505,6 +505,9 @@ section .head{grid-column:1/-1;margin-bottom:6px}
     <button class="spot" aria-pressed="false" onclick="setPay('payme')" id="pPayme" hidden>
       <span><b>Payme</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
+    <button class="spot" aria-pressed="false" onclick="setPay('uzum')" id="pUzum" hidden>
+      <span><b>Uzum Bank</b><span data-i="online">Онлайн-оплата</span></span><i></i>
+    </button>
   </div>
 
   <div class="block">
@@ -1057,7 +1060,7 @@ function setSpot(i){
 }
 function setPay(p){
   pay = p;
-  const ids = {click:'pClick', payme:'pPayme'};
+  const ids = {click:'pClick', payme:'pPayme', uzum:'pUzum'};
   for (const k in ids){
     const el = document.getElementById(ids[k]);
     if (el) el.setAttribute('aria-pressed', p === k);
@@ -1081,7 +1084,8 @@ async function loadPayMethods(){
     const a = await r.json();
     if (a.click) document.getElementById('pClick').hidden = false;
     if (a.payme) document.getElementById('pPayme').hidden = false;
-    if (!a.click && a.payme) setPay('payme');
+    if (a.uzum) document.getElementById('pUzum').hidden = false;
+    if (!a.click) setPay(a.payme ? 'payme' : 'uzum');
   } catch(e){}
 }
 
