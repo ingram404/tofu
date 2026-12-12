@@ -244,13 +244,20 @@ section{padding:26px 16px 6px;scroll-margin-top:var(--head-h,112px)}
 .spot span{font-size:12px;color:var(--mute)}
 .spot i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto}
 .spot[aria-pressed="true"] i{border-color:var(--lime);background:var(--lime);box-shadow:inset 0 0 0 3px var(--ink2)}
-/* способы оплаты — в фирменных цветах платёжных систем */
-.payopt{border-left:4px solid var(--brand)}
-.payopt b{display:inline-block;background:var(--brand);color:var(--brand-ink,#fff);
-  padding:3px 9px;border-radius:7px;margin-bottom:5px;letter-spacing:.2px}
-.payopt b + span{display:block}
-.payopt[aria-pressed="true"]{border-color:var(--brand)}
-.payopt[aria-pressed="true"] i{border-color:var(--brand);background:var(--brand)}
+/* способы оплаты: значок системы + подсветка выбранной её фирменным цветом */
+.payopt{justify-content:flex-start;gap:13px;padding:12px 14px;border-width:1.5px;
+  transition:border-color .2s,box-shadow .25s,background-color .25s}
+.payopt .pm{width:40px;height:40px;border-radius:11px;flex:0 0 auto;overflow:hidden;
+  border:1px solid var(--line);transition:box-shadow .25s}
+.payopt .pm img{width:100%;height:100%;object-fit:cover;display:block}
+.payopt > span{flex:1}
+.payopt b{font-size:15px;color:var(--paper)}
+.payopt i{width:20px;height:20px;transition:all .2s}
+.payopt[aria-pressed="true"]{border-color:var(--brand);
+  background:color-mix(in srgb,var(--brand) 13%,var(--ink2));
+  box-shadow:0 0 0 1px var(--brand),0 8px 26px -8px var(--brand)}
+.payopt[aria-pressed="true"] .pm{box-shadow:0 0 16px -2px var(--brand)}
+.payopt[aria-pressed="true"] i{border-color:var(--brand);background:var(--brand);box-shadow:inset 0 0 0 4px var(--ink2)}
 
 /* карта */
 .mapwrap{position:relative;height:220px;border-radius:14px;overflow:hidden;
@@ -507,13 +514,13 @@ section .head{grid-column:1/-1;margin-bottom:6px}
   <div class="block">
     <h3 data-i="pay">Оплата</h3>
     <button class="spot payopt" style="--brand:#0065FF" aria-pressed="true" onclick="setPay('click')" id="pClick" hidden>
-      <span><b>Click</b><span data-i="online">Онлайн-оплата</span></span><i></i>
+      <span class="pm"><img src="img/pay/click.png" alt=""></span><span><b>Click</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
     <button class="spot payopt" style="--brand:#33CCCC;--brand-ink:#0E2A33" aria-pressed="false" onclick="setPay('payme')" id="pPayme" hidden>
-      <span><b>Payme</b><span data-i="online">Онлайн-оплата</span></span><i></i>
+      <span class="pm"><img src="img/pay/payme.png" alt=""></span><span><b>Payme</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
     <button class="spot payopt" style="--brand:#7000FF" aria-pressed="false" onclick="setPay('uzum')" id="pUzum" hidden>
-      <span><b>Uzum Bank</b><span data-i="online">Онлайн-оплата</span></span><i></i>
+      <span class="pm"><img src="img/pay/uzum.png" alt=""></span><span><b>Uzum Bank</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
   </div>
 
