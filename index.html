@@ -244,6 +244,13 @@ section{padding:26px 16px 6px;scroll-margin-top:var(--head-h,112px)}
 .spot span{font-size:12px;color:var(--mute)}
 .spot i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line);flex:0 0 auto}
 .spot[aria-pressed="true"] i{border-color:var(--lime);background:var(--lime);box-shadow:inset 0 0 0 3px var(--ink2)}
+/* способы оплаты — в фирменных цветах платёжных систем */
+.payopt{border-left:4px solid var(--brand)}
+.payopt b{display:inline-block;background:var(--brand);color:var(--brand-ink,#fff);
+  padding:3px 9px;border-radius:7px;margin-bottom:5px;letter-spacing:.2px}
+.payopt b + span{display:block}
+.payopt[aria-pressed="true"]{border-color:var(--brand)}
+.payopt[aria-pressed="true"] i{border-color:var(--brand);background:var(--brand)}
 
 /* карта */
 .mapwrap{position:relative;height:220px;border-radius:14px;overflow:hidden;
@@ -499,13 +506,13 @@ section .head{grid-column:1/-1;margin-bottom:6px}
 
   <div class="block">
     <h3 data-i="pay">Оплата</h3>
-    <button class="spot" aria-pressed="true" onclick="setPay('click')" id="pClick" hidden>
+    <button class="spot payopt" style="--brand:#0065FF" aria-pressed="true" onclick="setPay('click')" id="pClick" hidden>
       <span><b>Click</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
-    <button class="spot" aria-pressed="false" onclick="setPay('payme')" id="pPayme" hidden>
+    <button class="spot payopt" style="--brand:#33CCCC;--brand-ink:#0E2A33" aria-pressed="false" onclick="setPay('payme')" id="pPayme" hidden>
       <span><b>Payme</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
-    <button class="spot" aria-pressed="false" onclick="setPay('uzum')" id="pUzum" hidden>
+    <button class="spot payopt" style="--brand:#7000FF" aria-pressed="false" onclick="setPay('uzum')" id="pUzum" hidden>
       <span><b>Uzum Bank</b><span data-i="online">Онлайн-оплата</span></span><i></i>
     </button>
   </div>
