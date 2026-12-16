@@ -114,6 +114,8 @@ section{padding:26px 16px 6px;scroll-margin-top:var(--head-h,112px)}
 .dish.framed img{filter:none}
 .dish h3{margin:0 0 3px;font:600 15.5px/1.25 Inter,sans-serif}
 .dish p{margin:0 0 8px;font-size:12.5px;color:var(--mute);line-height:1.35}
+.dish .wt{margin:-1px 0 4px;font-size:12px;color:var(--mute);opacity:.85}
+.opt .wt{font-size:12px;color:var(--mute);margin-left:6px;font-weight:400}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .price{font:700 18px/1 Oswald,sans-serif;color:var(--lime);letter-spacing:.02em}
 .price small{font-size:11px;color:var(--mute);font-weight:500;margin-left:3px;letter-spacing:0}
@@ -554,7 +556,7 @@ section .head{grid-column:1/-1;margin-bottom:6px}
 </div>
 
 <script src="framed.js"></script>
-<script src="menu.js?v=20261022"></script>
+<script src="menu.js?v=20261216"></script>
 <script>
 const tg = window.Telegram?.WebApp;
 tg?.ready(); tg?.expand();
@@ -660,6 +662,18 @@ function ds(it){
   if (lang === 'uz') return it.desc_uz || it.desc;
   return it.desc;
 }
+/* вес блюда: «340 г» / «600 мл»; у вариантов с разным весом — «335–370 г» */
+function wtText(n, unit){
+  const u = unit === 'ml' ? (lang === 'ru' ? 'мл' : 'ml') : (lang === 'ru' ? 'г' : 'g');
+  return n + ' ' + u;
+}
+function wt(it){
+  const ws = it.variants.length ? it.variants.map(v => v.weight).filter(Boolean) : [it.weight].filter(Boolean);
+  if (!ws.length) return '';
+  if (it.weight2) return wtText(it.weight, it.unit) + ' + ' + wtText(it.weight2);   // рамен-набор: суп + остальное
+  const lo = Math.min(...ws), hi = Math.max(...ws);
+  return lo === hi ? wtText(lo, it.unit) : wtText(lo + '–' + hi, it.unit);
+}
 function vl(v){
   if (lang === 'en') return v.label_en || v.label_uz || v.label;
   if (lang === 'uz') return v.label_uz || v.label;
@@ -761,6 +775,7 @@ MENU.order.forEach((cat, ci) => {
         loading="lazy" decoding="async" fetchpriority="low"></figure>
       <div>
         <h3>${nm(it)}</h3>
+        ${wt(it) ? `<div class="wt">${wt(it)}</div>` : ''}
         ${ds(it) ? `<p>${ds(it)}</p>` : ''}
         <div class="row">
           <div>
@@ -948,7 +963,7 @@ function openSheet(it){
     vs.forEach(v => {
       const b = document.createElement('button');
       b.className = 'opt';
-      b.innerHTML = `<span>${v.qty || vl(v)}</span><b>${money(v.price)} ${t().sum}</b>`;
+      b.innerHTML = `<span>${v.qty || vl(v)}${v.weight ? `<small class="wt">${wtText(v.weight, it.unit)}</small>` : ''}</span><b>${money(v.price)} ${t().sum}</b>`;
       b.onclick = () => {
         if (addon && addonChk && addonChk.checked){
           bump('v'+v.id+'a'+addon.id,
