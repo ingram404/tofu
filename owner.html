@@ -184,10 +184,33 @@ h1,h2,.num{font-family:Oswald,Impact,sans-serif;font-weight:500;letter-spacing:.
   <section class="card" id="canc"></section>
 </main>
 
+<!-- ============ УПРАВЛЕНИЕ ============ -->
+<style>
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between}
+.row b{display:block}.row span{font-size:13px;color:var(--mute)}
+.item{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.item:first-of-type{border-top:0}
+.item.off span{color:var(--mute);text-decoration:line-through}
+.stopnow{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.cat{font-size:13px;color:var(--mute);margin:14px 0 2px;font-weight:600}
+input[type=tel]{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:12px;min-height:46px}
+.banrow{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:14px}
+</style>
+<main id="tab-ctl" hidden>
+  <div class="sec">Приём заказов</div>
+  <section class="card" id="cPause"></section>
+  <div class="sec">Стоп-лист</div>
+  <section class="card" id="cStop"></section>
+  <div class="sec">Напоминание о корзине</div>
+  <section class="card" id="cRem"></section>
+  <div class="sec">Блокировка клиентов</div>
+  <section class="card" id="cBan"></section>
+</main>
+
 <!-- ============ НИЖНЕЕ МЕНЮ ============ -->
 <style>
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:10;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
-.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.nav div{max-width:480px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .nav button{border:0;background:none;padding:9px 0 11px;cursor:pointer;display:grid;justify-items:center;gap:3px;font-size:12px;color:var(--mute);min-height:58px}
 .nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 .nav button[aria-pressed=true]{color:var(--lime);font-weight:600}
@@ -197,6 +220,7 @@ h1,h2,.num{font-family:Oswald,Impact,sans-serif;font-weight:500;letter-spacing:.
   <button aria-pressed="false" data-t="pay"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18M7 15h4"/></svg>Оплаты</button>
   <button aria-pressed="false" data-t="promo"><svg viewBox="0 0 24 24"><path d="M3 12V5a2 2 0 0 1 2-2h7l9 9-9 9z"/><circle cx="8" cy="8" r="1.5"/></svg>Акции</button>
   <button aria-pressed="false" data-t="stat"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3v9l6 6"/></svg>Статистика</button>
+  <button aria-pressed="false" data-t="ctl"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>Управление</button>
 </div></nav>
 
 <!-- ============ ЛИСТ (конструктор / детали) ============ -->
@@ -237,7 +261,7 @@ const METHODS=['click','payme','uzum','cash','card_on_delivery'];
 const NOT_SOLD=['canceled','awaiting_payment','refunded'];
 
 /* ---------- состояние ---------- */
-const st={per:1,br:'all',tab:'sum',pf:'all',pview:'promos',orders:[],branches:{},promos:[],codes:[],loyal:{},menu:[],cats:[]};
+const st={per:1,br:'all',tab:'sum',pf:'all',pview:'promos',orders:[],branches:{},promos:[],codes:[],loyal:{},menu:[],cats:[],ctl:{paused:false,reminder:{on:false,delay:15},items:[],banned:[]}};
 
 /* ---------- утилиты ---------- */
 const $=id=>document.getElementById(id);
@@ -266,7 +290,7 @@ async function api(path,body){
 
 /* ---------- загрузка ---------- */
 function gate(t){$('gate').hidden=false;$('gate').textContent=t;document.querySelector('.top').hidden=true;
-  ['sum','pay','promo','stat'].forEach(x=>$('tab-'+x).hidden=true);document.querySelector('.nav').hidden=true}
+  ['sum','pay','promo','stat','ctl'].forEach(x=>$('tab-'+x).hidden=true);document.querySelector('.nav').hidden=true}
 async function loadData(){
   const j=await api('/data');st.branches=j.branches;
   const today=new Date(j.today+'T00:00:00Z');
@@ -276,6 +300,7 @@ async function loadData(){
     return {...o,d:Math.round((today-new Date(day+'T00:00:00Z'))/864e5),hour:h,min:mi,date:day}});
   $('upd').textContent='обновлено '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'});
 }
+async function loadManage(){st.ctl=await api('/manage')}
 async function loadPromos(){const j=await api('/promos');Object.assign(st,{promos:j.promos,codes:j.codes,loyal:j.loyalty||{},menu:j.menu,cats:j.cats})}
 
 /* ---------- фильтры ---------- */
@@ -387,6 +412,23 @@ function renderPromo(){
      :`<div class="field"><label for="lV">${L.type==='percent'?'Размер скидки, %':'Размер скидки, сум'}</label><input id="lV" type="number" min="1" value="${L.type===st.loyal.type?L.value:''}" inputmode="numeric"></div>`}
    <button class="btn" style="width:100%" id="lSave">Сохранить</button></section>`;
 }
+function renderCtl(){
+  const c=st.ctl;
+  $('cPause').innerHTML=`<div class="row"><div><b>${c.paused?'⏸ Приём заказов остановлен':'🟢 Заказы принимаются'}</b><span>${c.paused?'Клиенты видят «временно не принимаем заказы»':'Выключите в час пик или при поломке'}</span></div><input type="checkbox" class="sw" role="switch" aria-label="Приём заказов" id="cPauseSw" ${c.paused?'':'checked'}></div>`;
+  const off=c.items.filter(i=>!i.available);
+  const cats=[...new Set(c.items.map(i=>i.category))];
+  $('cStop').innerHTML=`<div class="row"><div><b>${off.length?'На стопе: '+off.length:'Всё в наличии'}</b><span>Выключите блюдо — клиенты увидят «нет в наличии»</span></div></div>`
+   +(off.length?`<div class="stopnow">${off.map(i=>`<span class="pill bad">${esc(i.name)}</span>`).join('')}</div>`:'')
+   +cats.map(cat=>`<div class="cat">${esc(cat)}</div>`+c.items.filter(i=>i.category===cat).map(i=>`<label class="item ${i.available?'':'off'}"><span>${esc(i.name)}</span><input type="checkbox" class="sw" role="switch" aria-label="${esc(i.name)}" data-av="${i.id}" ${i.available?'checked':''}></label>`).join('')).join('');
+  const r=c.reminder;
+  $('cRem').innerHTML=`<div class="row"><div><b>${r.on?'🔔 Включено':'Выключено'}</b><span>Бот напомнит клиенту, который собрал корзину и не оформил заказ. Не чаще раза в 3 дня, только в часы работы.</span></div><input type="checkbox" class="sw" role="switch" aria-label="Напоминание о корзине" id="cRemSw" ${r.on?'checked':''}></div>
+   <div class="seg" style="margin-bottom:0">${[15,30,60].map(d=>`<button data-rd="${d}" aria-pressed="${r.delay===d}">через ${d===60?'1 час':d+' мин'}</button>`).join('')}</div>`;
+  $('cBan').innerHTML=`<div class="field"><label for="cPhone">Номер клиента</label><input id="cPhone" type="tel" inputmode="tel" placeholder="+998 90 123 45 67"></div>
+   <div class="acts" style="grid-template-columns:1fr 1fr"><button class="btn" id="cBanBtn" style="background:var(--chili);color:#fff">Заблокировать</button><button class="btn ghost" id="cUnbanBtn">Разблокировать</button></div>
+   ${c.banned.length?`<div class="cat">Заблокированы</div>`+c.banned.map(b=>`<div class="banrow"><span>${esc(b.name||'без имени')} · ${esc(b.phone||'')}</span><button class="btn ghost" style="min-height:36px;padding:6px 12px" data-unban="${esc(b.phone)}">Разблокировать</button></div>`).join(''):'<p class="muted" style="margin:12px 0 0;font-size:14px">Заблокированных клиентов нет</p>'}`;
+}
+async function setBan(phone,on){await act(async()=>{const j=await api('/ban',{phone,on});st.ctl.banned=j.banned;renderCtl();
+  toast((on?'Заблокирован: ':'Разблокирован: ')+j.found.map(f=>f.name||f.phone).join(', '))})}
 let draft=null;
 const itemOpts=v=>st.menu.map(m=>`<option value="${m.id}" ${+v===m.id?'selected':''}>${esc(m.name)}${m.price?' — '+short(m.price):''}</option>`).join('');
 const tgtOpts=(item,cat)=>`<optgroup label="Категория">${st.cats.map(c=>`<option value="c:${esc(c)}" ${!item&&cat===c?'selected':''}>${esc(c)}</option>`).join('')}</optgroup><optgroup label="Блюдо">${st.menu.map(m=>`<option value="i:${m.id}" ${+item===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</optgroup>`;
@@ -463,10 +505,10 @@ function renderStat(){
 function open(html){$('sheet').innerHTML='<div class="grab"></div>'+html;$('shade').hidden=false}
 function close(){$('shade').hidden=true;draft=null}
 
-function render(){chips();({sum:renderSum,pay:renderPay,promo:renderPromo,stat:renderStat})[st.tab]();
-  ['sum','pay','promo','stat'].forEach(t=>$('tab-'+t).hidden=t!==st.tab);
+function render(){chips();({sum:renderSum,pay:renderPay,promo:renderPromo,stat:renderStat,ctl:renderCtl})[st.tab]();
+  ['sum','pay','promo','stat','ctl'].forEach(t=>$('tab-'+t).hidden=t!==st.tab);
   document.querySelectorAll('#nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.t===st.tab));
-  $('br').parentElement.style.display=st.tab==='promo'?'none':'';}
+  $('br').parentElement.style.display=['promo','ctl'].includes(st.tab)?'none':'';}
 
 async function act(fn,ok){try{await fn();if(ok)toast(ok)}catch(e){toast('Не получилось: '+e.message)}}
 
@@ -494,12 +536,18 @@ document.addEventListener('click',async e=>{
     b.disabled=true;await act(async()=>{const row=await api('/promo',{...body,title});st.promos.unshift(row);close();renderPromo()},'Акция создана и уже работает в боте');b.disabled=false}
   else if(b.id==='cSave'){b.disabled=true;await act(async()=>{await api('/code',{code:$('cC').value,discount_type:$('cK').value,discount_value:$('cV').value,min_order:$('cMin').value,max_uses:$('cMax').value,expires_at:$('cE').value});
       await loadPromos();close();renderPromo()},'Промокод создан');b.disabled=false}
+  else if(b.dataset.rd){const d=+b.dataset.rd;await act(async()=>{st.ctl.reminder=await api('/reminder',{on:st.ctl.reminder.on,delay:d});renderCtl()},'Сохранено')}
+  else if(b.id==='cBanBtn'||b.id==='cUnbanBtn'){await setBan($('cPhone').value,b.id==='cBanBtn')}
+  else if(b.dataset.unban){await setBan(b.dataset.unban,false)}
   else if(b.id==='lSave'){await act(async()=>{st.loyal=await api('/loyalty',{on:$('lOn').checked,n:$('lN').value,type:$('lK').value,value:$('lV').value});renderPromo()},'Сохранено')}
 });
 document.addEventListener('input',e=>{if(!draft)return;if(e.target.id==='dTitle'){draft.titleEdited=true;$('dPrev').textContent=e.target.value.trim()||autoTitle(draft)}else if(e.target.closest('#dForm'))readDraft()});
 document.addEventListener('change',async e=>{const t=e.target;
   if(t.dataset.pon){const p=st.promos.find(x=>x.id===+t.dataset.pon);await act(async()=>{await api('/promo/'+p.id+'/active',{on:t.checked});p.active=t.checked;renderPromo()},t.checked?'Акция включена':'Акция выключена')}
   if(t.dataset.con){const c=st.codes.find(x=>x.id===+t.dataset.con);await act(async()=>{await api('/code/'+c.id+'/active',{on:t.checked});c.active=t.checked},t.checked?'Промокод включён':'Промокод выключен')}
+  if(t.id==='cPauseSw'){await act(async()=>{st.ctl.paused=(await api('/pause',{on:!t.checked})).paused;renderCtl()},t.checked?'▶️ Приём заказов включён':'⏸ Приём заказов остановлен');renderCtl()}
+  if(t.dataset.av){const it=st.ctl.items.find(i=>i.id===+t.dataset.av);await act(async()=>{await api('/item/'+it.id+'/available',{on:t.checked});it.available=t.checked;renderCtl()},t.checked?'✅ '+it.name+' снова в наличии':'⛔ '+it.name+' на стопе');renderCtl()}
+  if(t.id==='cRemSw'){await act(async()=>{st.ctl.reminder=await api('/reminder',{on:t.checked,delay:st.ctl.reminder.delay});renderCtl()},t.checked?'Напоминание включено':'Напоминание выключено');renderCtl()}
   if(t.id==='lK'){st.loyal={...st.loyal,n:+$('lN').value||st.loyal.n||5,on:$('lOn').checked,type:t.value,value:t.value==='gift'?(st.menu.find(m=>m.category==='Напитки')||st.menu[0]).id:''};renderPromo()}
   if(draft&&t.closest('#dForm'))readDraft();
 });
@@ -507,8 +555,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('shade').hidden)
 
 /* ---------- старт ---------- */
 (async()=>{
-  if(!tg?.initData){gate('Откройте из бота TOFU: «⚙️ Панель владельца» → «📊 Панель: оплаты, акции, статистика».');return}
-  try{await Promise.all([loadData(),loadPromos()]);render()}
+  if(!tg?.initData){gate('Откройте из бота TOFU: кнопка «Панель» слева от поля ввода.');return}
+  try{await Promise.all([loadData(),loadPromos(),loadManage()]);render()}
   catch(e){gate(e.message.includes('owners')?'Панель доступна только владельцам TOFU.':'Не удалось загрузить данные: '+e.message)}
 })();
 }
